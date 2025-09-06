@@ -33,17 +33,24 @@ export default function TeacherDashboard() {
 
   const fetchDashboardData = async () => {
     try {
+      console.log('📊 Fetching teacher dashboard data...');
       const [subjectsResponse, sessionsResponse] = await Promise.all([
         ApiService.getTeacherSubjects(),
         ApiService.getActiveQRSessions(),
       ]);
 
+      console.log('📚 Subjects response:', subjectsResponse);
+      console.log('🔄 Sessions response:', sessionsResponse);
       if (subjectsResponse.success) {
-        setSubjects(subjectsResponse.data?.subjects || []);
+        const subjectsData = subjectsResponse.data?.subjects || [];
+        setSubjects(subjectsData);
+        console.log('📚 Loaded subjects:', subjectsData.length);
       }
 
       if (sessionsResponse.success) {
-        setActiveSessions(sessionsResponse.data?.sessions || []);
+        const sessionsData = sessionsResponse.data?.sessions || [];
+        setActiveSessions(sessionsData);
+        console.log('🔄 Active sessions:', sessionsData.length);
       }
     } catch (error) {
       console.error('Error fetching dashboard data:', error);

@@ -225,7 +225,9 @@ class ApiService {
 
   // Get Attendance Report
   async getAttendanceReport(subjectId: number): Promise<ApiResponse> {
-    return this.makeRequest(`/teacher/attendance-report/${subjectId}`);
+    return this.makeRequest(`/teacher/attendance-report/${subjectId}`, {
+      method: 'GET',
+    });
   }
 
   // Get Active QR Sessions

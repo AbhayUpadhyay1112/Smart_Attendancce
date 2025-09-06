@@ -50,12 +50,24 @@ export default function AttendanceReports() {
 
   const fetchAttendanceReport = async (subjectId: number) => {
     try {
+      console.log('📊 Fetching attendance report for subject ID:', subjectId);
       const response = await ApiService.getAttendanceReport(subjectId);
+      console.log('📥 Attendance report response:', response);
+      
       if (response.success) {
-        setAttendanceData(response.data?.attendance || []);
+        const reportData = response.data;
+        setAttendanceData(reportData?.attendance || []);
+        
+        // Log the data for debugging
+        console.log('📋 Attendance data:', reportData?.attendance?.length || 0, 'records');
+        console.log('📊 Stats:', reportData?.stats);
+      } else {
+        console.error('❌ Failed to fetch attendance report:', response.error);
+        setAttendanceData([]);
       }
     } catch (error) {
       console.error('Error fetching attendance report:', error);
+      setAttendanceData([]);
     }
   };
 
@@ -92,6 +104,13 @@ export default function AttendanceReports() {
 
   const totalClasses = 20; // Assuming 20 total classes per subject
   const uniqueStudents = getUniqueStudents();
+  
+  // Calculate actual stats from attendance data
+  const totalAttendanceRecords = attendanceData.length;
+  const actualUniqueStudents = uniqueStudents.length;
+  const averageAttendancePercentage = actualUniqueStudents > 0 && totalClasses > 0 
+    ? Math.round((totalAttendanceRecords / (actualUniqueStudents * totalClasses)) * 100)
+    : 0;
 
   return (
     <LinearGradient colors={['#f8fafc', '#e2e8f0']} style={styles.container}>
@@ -144,21 +163,17 @@ export default function AttendanceReports() {
           <View style={styles.statsContainer}>
             <View style={styles.statCard}>
               <Users size={24} color="#3b82f6" />
-              <Text style={styles.statNumber}>{uniqueStudents.length}</Text>
+              <Text style={styles.statNumber}>{actualUniqueStudents}</Text>
               <Text style={styles.statLabel}>Total Students</Text>
             </View>
             <View style={styles.statCard}>
               <Calendar size={24} color="#16a34a" />
-              <Text style={styles.statNumber}>{attendanceData.length}</Text>
+              <Text style={styles.statNumber}>{totalAttendanceRecords}</Text>
               <Text style={styles.statLabel}>Total Attendance</Text>
             </View>
             <View style={styles.statCard}>
               <Download size={24} color="#f59e0b" />
-              <Text style={styles.statNumber}>
-                {uniqueStudents.length > 0 
-                  ? Math.round((attendanceData.length / (uniqueStudents.length * totalClasses)) * 100)
-                  : 0}%
-              </Text>
+              <Text style={styles.statNumber}>{averageAttendancePercentage}%</Text>
               <Text style={styles.statLabel}>Avg Attendance</Text>
             </View>
           </View>
@@ -171,7 +186,7 @@ export default function AttendanceReports() {
             <View style={styles.loadingCard}>
               <Text style={styles.loadingText}>Loading...</Text>
             </View>
-          ) : uniqueStudents.length > 0 ? (
+          ) : actualUniqueStudents > 0 ? (
             <View style={styles.studentList}>
               {uniqueStudents.map((student) => {
                 const attendancePercentage = (student.attendanceCount / totalClasses) * 100;
@@ -218,7 +233,10 @@ export default function AttendanceReports() {
               <Users size={48} color="#9ca3af" />
               <Text style={styles.emptyTitle}>No Attendance Data</Text>
               <Text style={styles.emptySubtitle}>
-                Generate QR codes to start collecting attendance
+                {selectedSubject ? 
+                  `No attendance records found for ${selectedSubject.subject_name}. Generate QR codes to start collecting attendance.` :
+                  'Select a subject to view attendance data'
+                }
               </Text>
             </View>
           )}
@@ -227,7 +245,7 @@ export default function AttendanceReports() {
         {/* Recent Attendance */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Attendance</Text>
-          {attendanceData.length > 0 ? (
+          {totalAttendanceRecords > 0 ? (
             <View style={styles.recentList}>
               {attendanceData.slice(0, 10).map((record, index) => (
                 <View key={index} style={styles.recentCard}>
@@ -244,7 +262,14 @@ export default function AttendanceReports() {
             </View>
           ) : (
             <View style={styles.emptyCard}>
+              <Calendar size={48} color="#9ca3af" />
               <Text style={styles.emptyTitle}>No Recent Attendance</Text>
+              <Text style={styles.emptySubtitle}>
+                {selectedSubject ? 
+                  `No recent attendance for ${selectedSubject.subject_name}` :
+                  'Select a subject to view recent attendance'
+                }
+              </Text>
             </View>
           )}
         </View>
